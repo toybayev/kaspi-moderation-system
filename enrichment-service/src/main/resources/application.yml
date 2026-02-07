@@ -1,0 +1,51 @@
+
+server:
+  port: 8082
+  shutdown: graceful
+
+
+spring:
+  application:
+    name: enrichment-service
+
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+      
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: 2000ms
+
+
+logging:
+  level:
+    root: INFO
+    kz.kaspi.enrichment: DEBUG
+    org.springframework.data.redis: DEBUG
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  
+  endpoint:
+    health:
+      show-details: always
+  
+  health:
+    redis:
+      enabled: true
+
+
+app:
+  redis:
+    key-prefix: "client:"

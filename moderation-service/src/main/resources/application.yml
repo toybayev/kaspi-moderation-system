@@ -1,0 +1,75 @@
+
+server:
+  port: 8083
+  shutdown: graceful
+
+spring:
+  application:
+    name: moderation-service
+
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/moderation_db
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+
+logging:
+  level:
+    root: INFO
+    kz.kaspi.moderation: DEBUG
+    reactor.kafka: DEBUG
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+
+app:
+  kafka:
+    topic:
+      appeal-created: "appeal-created"
+      appeal-moderated: "appeal-moderated"
+    consumer-group: "moderation-service-group"
+    concurrency: 10
+  
+  enrichment:
+    url: ${ENRICHMENT_SERVICE_URL:http://localhost:8082}
+  
+  moderation:
+    critical-categories: BILLING,COMPLAINT
+    working-hours:
+      start: 9
+      end: 18
+
